@@ -1,0 +1,1 @@
+import type { PeNote } from '../../data/types';export function PeNotesTicker({notes}:{notes:PeNote[]}){if(!notes.length)return null;return <div className="notes-ticker"><span>PE NOTES</span><div>{notes.map(n=>n.text).join('   •   ')}</div></div>}

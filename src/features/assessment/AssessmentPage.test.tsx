@@ -1,0 +1,1 @@
+import { render,screen } from '@testing-library/react';import { describe,expect,it } from 'vitest';import { AssessmentPage } from './AssessmentPage';describe('Assessment',()=>{it('renders modular rubric cards',()=>{render(<AssessmentPage/>);expect(screen.getByText('Overarm Throw')).toBeInTheDocument();expect(screen.getByText('Follow-through')).toBeInTheDocument()})});

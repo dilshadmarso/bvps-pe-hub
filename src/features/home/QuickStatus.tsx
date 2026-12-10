@@ -1,0 +1,1 @@
+import type { WeatherSnapshot } from '../../data/types';export function QuickStatus({weather}:{weather:WeatherSnapshot}){return <div className="status-strip"><span>{weather.temperature}° · {weather.condition}</span><span>PSI {weather.psi} {weather.psiLabel}</span><span>⚡ {weather.lightning}</span></div>}

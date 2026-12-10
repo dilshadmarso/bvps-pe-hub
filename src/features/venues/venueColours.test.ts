@@ -1,0 +1,1 @@
+import { describe,expect,it } from 'vitest';import { venueColour } from './venueColours';describe('venue colours',()=>{it('keeps stable familiar colours',()=>{expect(venueColour.Hall).toBe('#2fd17b');expect(venueColour['Basketball Court']).toBe('#ffd84d');expect(venueColour['Netball Court']).toBe('#ff9d83')})});
