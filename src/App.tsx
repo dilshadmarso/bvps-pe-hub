@@ -16,7 +16,7 @@ import {
 } from './features/profile/teacherProfile';
 
 import { WeatherIntro } from './features/weather/WeatherIntro';
-import { VenueFlow } from './features/venues/VenueFlow';
+import { VenueFlow, type VenueScope } from './features/venues/VenueFlow';
 import { weather } from './data/mockData';
 
 import './styles/cinematic.css';
@@ -27,7 +27,7 @@ function AppContent() {
   const hub = useHub();
   const [activeTab, setActiveTab] = useState<AppTab>('home');
   const [teacher, setTeacher] = useState(() => getTeacherProfile());
-  const [showVenues, setShowVenues] = useState(false);
+  const [showVenues, setShowVenues] = useState<VenueScope|null>(null);
 
   // Development behaviour: cinematic intro plays on every page refresh.
   const [introDone, setIntroDone] = useState(false);
@@ -65,7 +65,8 @@ function AppContent() {
     return (
       <VenueFlow
         teacher={teacher}
-        onClose={() => setShowVenues(false)}
+        initialScope={showVenues}
+        onClose={() => setShowVenues(null)}
       />
     );
   }
@@ -77,7 +78,7 @@ function AppContent() {
         {activeTab === 'home' && (
           <HomePage
             teacher={teacher}
-            onOpenVenues={() => setShowVenues(true)}
+            onOpenVenues={setShowVenues}
           />
         )}
 

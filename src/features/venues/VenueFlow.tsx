@@ -1,6 +1,6 @@
-import { useMemo, useState } from 'react';
-import {useHub, dayLessons, weekLessons, nextLesson, availableVenues, DataControls, overlaps} from '../../data/hubData';
-import type { ScheduleLesson } from '../../data/types';
+import { useState } from 'react';
+import {useHub, dayLessons, weekLessons, nextLesson, DataControls, DaySelector} from '../../data/hubData';
+import {VenueAvailability} from './VenueAvailability';
 import { VenueCard } from './VenueCard';
 
 export type VenueScope = 'next' | 'day' | 'week' | 'all';
@@ -24,19 +24,9 @@ export function VenueFlow({
   const [scope, setScope] = useState<VenueScope>(initialScope);
   const h=useHub();
   const today=h.day; const now=h.now;
-  const [day,setDay]=useState(today); const [time,setTime]=useState(now);
-  const available=availableVenues(h.data,day,time,time+'~');
-
-  const lessons = useMemo<ScheduleLesson[]>(() => {
-    if (scope === 'next') {
-      const next = nextLesson(h.data,teacher,today,now);
-      return next ? [next] : [];
-    }
-
-    if (scope === 'day') return dayLessons(h.data,teacher,today);
-    if (scope === 'week') return weekLessons(h.data,teacher);
-    return h.data.lessons.filter(x=>x.day===day&&overlaps(x.start,x.end,time,time+'~'));
-  }, [scope, teacher,h.data,today,now,day,time]);
+  const [time,setTime]=useState('');
+  const next=nextLesson(h.data,teacher,today,now);
+  const lessons=scope==='next'?(next?[next]:[]):scope==='day'?dayLessons(h.data,teacher,today):scope==='week'?weekLessons(h.data,teacher):[];
 
   return (
     <div className="venue-flow">
@@ -61,13 +51,11 @@ export function VenueFlow({
         ))}
       </div>
 
-      {scope==='all'&&<section className="data-controls"><label>Day <select value={day} onChange={e=>setDay(e.target.value)}>{[...new Set([today,'Monday','Tuesday','Wednesday','Thursday','Friday'])].map(d=><option key={d}>{d}</option>)}</select></label> <label>Time <input type="time" value={time} onChange={e=>setTime(e.target.value)}/></label><p>{available===null?'Availability not confirmed':available.length?'Unallocated: '+available.join(', '):'No unallocated venues'}</p>{h.data.bookings.filter(b=>b.day===day&&overlaps(b.start,b.end,time,time+'~')).map((b,i)=><p key={i}>{b.venue} unavailable · {b.start}–{b.end} · {b.reason||b.text}</p>)}</section>}
+      <DaySelector/>
+      {scope==='all'?<section className="dashboard-block"><label className="venue-time">Check time <input type="time" value={time||now} onChange={e=>setTime(e.target.value)}/></label><VenueAvailability day={today} time={time||now}/></section>:<>
       {!lessons.length&&<p className="empty-state">{h.data.venueReady?'No lessons listed':'Timetable unavailable'}</p>}
-      <div className={scope === 'all' ? 'venue-row-scroll' : 'venue-list'}>
-        {lessons.map((lesson) => (
-          <VenueCard key={lesson.id} lesson={lesson} />
-        ))}
-      </div>
+      <div className="venue-list">{lessons.map(lesson=><VenueCard key={lesson.id} lesson={lesson}/>)}</div></>}
+
     </div>
   );
 }
