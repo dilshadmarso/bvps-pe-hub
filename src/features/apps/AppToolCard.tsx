@@ -6,6 +6,7 @@ type AppToolCardProps = {
   glyph: string;
   accent: string;
   disabled?: boolean;
+  url?: string;
 };
 
 export function AppToolCard({
@@ -14,12 +15,14 @@ export function AppToolCard({
   glyph,
   accent,
   disabled = false,
+  url,
 }: AppToolCardProps) {
   return (
     <button
       className="app-tool"
       style={{ '--tool-accent': accent } as CSSProperties}
-      disabled={disabled}
+      disabled={disabled || !url}
+      onClick={()=>{if(url)window.open(url,'_blank','noopener,noreferrer')}}
     >
       <div className="app-tool__art">
         <span>{glyph}</span>
@@ -28,7 +31,7 @@ export function AppToolCard({
         <strong>{title}</strong>
         <span>{description}</span>
       </div>
-      <b>{disabled ? 'Soon' : 'Open →'}</b>
+      <b>{disabled || !url ? 'Link not set' : 'Open →'}</b>
     </button>
   );
 }

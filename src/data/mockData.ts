@@ -36,6 +36,6 @@ const toMinutes=(t:string)=>{const [h,m]=t.split(':').map(Number);return h*60+m}
 export function getTeacherDay(initials:string,day:string){return schedule.filter(x=>x.teacher===initials&&x.day===day).sort((a,b)=>toMinutes(a.start)-toMinutes(b.start));}
 export function getTeacherWeek(initials:string){return schedule.filter(x=>x.teacher===initials).sort((a,b)=>['Monday','Tuesday','Wednesday','Thursday','Friday'].indexOf(a.day)-['Monday','Tuesday','Wednesday','Thursday','Friday'].indexOf(b.day)||toMinutes(a.start)-toMinutes(b.start));}
 export function getNextLesson(initials:string,day:string,now:string){const nowM=toMinutes(now);return getTeacherDay(initials,day).find(x=>toMinutes(x.start)>=nowM)??null;}
-export function getAvailableVenues(day:string,time:string){const used=new Set(schedule.filter(x=>x.day===day&&x.start===time).map(x=>x.venue));return allVenues.filter(v=>!used.has(v));}
+export function getAvailableVenues(day:string,time:string){const used=new Set(schedule.filter(x=>x.day===day&&x.start===time).map(x=>x.venue));return allVenues.filter(v=>v!=='Classroom'&&!used.has(v));}
 export function getAllAt(day:string,time:string){return schedule.filter(x=>x.day===day&&x.start===time);}
 export function getSowForLevel(level:string,week=4){return sow.filter(x=>x.level===level&&x.week===week);}

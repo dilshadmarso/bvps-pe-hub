@@ -222,7 +222,7 @@ export function WeatherIntro({ weather, reducedMotion, onComplete }: WeatherIntr
 
             <div className="weather-intro__condition">
               <span className="weather-intro__condition-line" />
-              {scene.label}
+              {scene.label} · VISUAL PREVIEW
             </div>
           </div>
 

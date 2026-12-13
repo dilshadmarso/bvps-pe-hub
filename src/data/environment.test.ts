@@ -1,0 +1,3 @@
+import {describe,it,expect} from 'vitest';import {temperature,westPsi,fresh} from './environment';
+const at='2027-01-04T08:00:00+08:00';
+describe('environment readings',()=>{it('uses the named station and west region only',()=>{expect(temperature({code:0,data:{readings:[{timestamp:at,data:[{stationId:'S50',value:29.5},{stationId:'S1',value:31}]}]}})?.value).toBe(29.5);expect(westPsi({code:0,data:{items:[{timestamp:at,readings:{psi_twenty_four_hourly:{west:42,east:53}}}]}})?.value).toBe(42)});it('rejects missing, invalid and stale readings',()=>{expect(temperature({code:0,data:{readings:[]}})).toBeNull();expect(westPsi({code:1})).toBeNull();expect(fresh(at,15,Date.parse(at)+16*60000)).toBe(false);expect(fresh(at,15,Date.parse(at)+5*60000)).toBe(true)})});

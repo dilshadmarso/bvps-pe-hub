@@ -14,7 +14,7 @@ describe('PE Hub integration', () => {
     await userEvent.click(screen.getByRole('button', { name: /skip/i }));
     await userEvent.click(screen.getByRole('button', { name: /T1 Demo Teacher 1/i }));
 
-    expect(screen.getByText('My Next Venue')).toBeInTheDocument();
+    expect(screen.getByText(/First commitment · preview|No further commitments listed/)).toBeInTheDocument();
 
     await userEvent.click(screen.getByRole('button', { name: 'SOW' }));
     expect(screen.getByRole('heading', { name: 'SOW' })).toBeInTheDocument();

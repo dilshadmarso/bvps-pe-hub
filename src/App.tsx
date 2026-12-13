@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import {usePreferences,applyPreferences} from './data/preferences';
+import { useState, useEffect } from 'react';
 import { HubProvider, useHub, DataControls } from './data/hubData';
 
 import { BottomNav, type AppTab } from './components/navigation/BottomNav';
@@ -16,7 +17,7 @@ import {
 } from './features/profile/teacherProfile';
 
 import { WeatherIntro } from './features/weather/WeatherIntro';
-import { VenueFlow } from './features/venues/VenueFlow';
+import { VenueFlow, type VenueScope } from './features/venues/VenueFlow';
 import { weather } from './data/mockData';
 
 import './styles/cinematic.css';
@@ -25,9 +26,19 @@ import './styles/weather-intro.css';
 export default function App() { return <HubProvider><AppContent/></HubProvider>; }
 function AppContent() {
   const hub = useHub();
-  const [activeTab, setActiveTab] = useState<AppTab>('home');
+  const [prefs]=usePreferences();
+  useEffect(()=>applyPreferences(prefs),[prefs]);
+  type Route={tab:AppTab;venue:VenueScope|null;level:string;origin?:VenueScope|'home'};
+  const initial:Route={tab:'home',venue:null,level:''};
+  const [route,setRoute]=useState<Route>(initial);
+  const {tab:activeTab,venue:showVenues,level:sowLevel}=route;
   const [teacher, setTeacher] = useState(() => getTeacherProfile());
-  const [showVenues, setShowVenues] = useState(false);
+  useEffect(()=>{history.replaceState({...history.state,peRoute:initial,peSowDetail:null},'');const pop=()=>{setRoute(history.state?.peRoute||initial);requestAnimationFrame(()=>window.scrollTo(0,history.state?.peScroll||0))};window.addEventListener('popstate',pop);return()=>window.removeEventListener('popstate',pop)},[]);
+  const navigate=(next:Route)=>{history.replaceState({...history.state,peScroll:window.scrollY},'');history.pushState({peRoute:next,peScroll:0,peSowDetail:null},'');setRoute(next);window.scrollTo(0,0)};
+  const setActiveTab=(tab:AppTab)=>navigate({tab,venue:null,level:''});
+  const openVenue=(venue:VenueScope)=>navigate({tab:'home',venue,level:''});
+  const closeVenue=()=>history.back();
+  const openSow=(level:string)=>navigate({tab:'sow',venue:null,level,origin:history.state?.peRoute?.venue||showVenues||'home'});
 
   // Development behaviour: cinematic intro plays on every page refresh.
   const [introDone, setIntroDone] = useState(false);
@@ -35,6 +46,8 @@ function AppContent() {
   const [reducedMotion, setReducedMotion] = useState(
     () => localStorage.getItem('bvps-pe-hub.reduceMotion') === '1'
   );
+
+  useEffect(() => { document.documentElement.dataset.reduceMotion = reducedMotion ? 'true' : 'false'; }, [reducedMotion]);
 
   const chooseTeacher = (value: string) => {
     setTeacherProfile(value);
@@ -65,7 +78,8 @@ function AppContent() {
     return (
       <VenueFlow
         teacher={teacher}
-        onClose={() => setShowVenues(false)}
+        initialScope={showVenues}
+        onClose={closeVenue} onSow={openSow}
       />
     );
   }
@@ -77,11 +91,11 @@ function AppContent() {
         {activeTab === 'home' && (
           <HomePage
             teacher={teacher}
-            onOpenVenues={() => setShowVenues(true)}
+            onOpenVenues={openVenue} onSow={openSow}
           />
         )}
 
-        {activeTab === 'sow' && <SowPage teacher={teacher} />}
+        {activeTab === 'sow' && <>{route.origin&&<button className="back-link origin-back" onClick={()=>history.back()}>← Back to {route.origin==='week'?'My Week':route.origin==='day'?'My Day':route.origin==='all'?'Venue Planner':'Home'}</button>}<SowPage key={sowLevel} teacher={teacher} initialLevel={sowLevel} /></>}
         {activeTab === 'assessment' && <AssessmentPage />}
         {activeTab === 'apps' && <AppsPage />}
 
