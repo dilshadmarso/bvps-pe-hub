@@ -1,5 +1,5 @@
 import {usePreferences,applyPreferences} from './data/preferences';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { HubProvider, useHub, DataControls } from './data/hubData';
 
 import { BottomNav, type AppTab } from './components/navigation/BottomNav';
@@ -16,6 +16,7 @@ import {
   setTeacherProfile,
 } from './features/profile/teacherProfile';
 
+import {useIntroForecast} from './features/weather/useIntroForecast';
 import { WeatherIntro } from './features/weather/WeatherIntro';
 import { VenueFlow, type VenueScope } from './features/venues/VenueFlow';
 import { weather } from './data/mockData';
@@ -40,13 +41,16 @@ function AppContent() {
   const closeVenue=()=>history.back();
   const openSow=(level:string)=>navigate({tab:'sow',venue:null,level,origin:history.state?.peRoute?.venue||showVenues||'home'});
 
-  // Development behaviour: cinematic intro plays on every page refresh.
+  // Preserve the cinematic intro while the saved profile and data load.
   const [introDone, setIntroDone] = useState(false);
 
   const [reducedMotion, setReducedMotion] = useState(
     () => localStorage.getItem('bvps-pe-hub.reduceMotion') === '1'
   );
 
+  const systemReducedMotion=typeof window.matchMedia==='function'&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const introWeather=useIntroForecast(hub.live&&!introDone&&!reducedMotion&&!systemReducedMotion);
+  const finishIntro=useCallback(()=>setIntroDone(true),[]);
   useEffect(() => { document.documentElement.dataset.reduceMotion = reducedMotion ? 'true' : 'false'; }, [reducedMotion]);
 
   const chooseTeacher = (value: string) => {
@@ -63,14 +67,19 @@ function AppContent() {
   if (!introDone) {
     return (
       <WeatherIntro
-        weather={weather}
-        reducedMotion={reducedMotion}
-        onComplete={() => setIntroDone(true)}
+        weather={hub.live?introWeather:weather}
+        live={hub.live}
+        reducedMotion={reducedMotion||systemReducedMotion}
+        onComplete={finishIntro}
       />
     );
   }
 
-  if (!teacher || !hub.data.teachers.some(t=>t.initials===teacher)) {
+  const knownTeacher=hub.data.teachers.some(t=>t.initials===teacher);
+  if ((!teacher && !hub.data.teachers.length && hub.live) || (teacher && !knownTeacher && (hub.loading || !hub.data.teachers.length || !hub.data.venueReady))) {
+    return <div className="picker-backdrop"><section className="picker-card startup-card"><img src="/branding/bvps-logo.png" alt=""/><h1>BVPS PE Hub</h1><p role="status">{hub.loading?'Loading your timetable…': 'Teacher list unavailable'}</p>{!hub.loading&&<button onClick={hub.refresh}>Try again</button>}<DataControls calendar={false}/></section></div>;
+  }
+  if (!teacher || !knownTeacher) {
     return <><DataControls calendar={false}/><TeacherPicker onSelect={chooseTeacher} /></>;
   }
 

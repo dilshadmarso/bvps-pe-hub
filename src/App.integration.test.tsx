@@ -22,4 +22,11 @@ describe('PE Hub integration', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Assessment' }));
     expect(screen.getByRole('heading', { name: 'Assessment' })).toBeInTheDocument();
   });
+  it('restores a saved teacher without showing the selection screen', async () => {
+    localStorage.setItem('bvps-pe-hub.teacher','T1');
+    localStorage.setItem('bvps-pe-hub.reduceMotion','1');
+    render(<App />);
+    expect(await screen.findByRole('button',{name:'SOW'})).toBeInTheDocument();
+    expect(screen.queryByText('Who are you?')).not.toBeInTheDocument();
+  });
 });

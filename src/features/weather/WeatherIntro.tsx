@@ -1,14 +1,14 @@
 import { useEffect, useMemo } from 'react';
 import type { CSSProperties } from 'react';
-import type { WeatherSnapshot } from '../../data/types';
+import {weatherScene,sceneImages,sceneLabels} from '../../data/weatherScene';
 
 type WeatherIntroProps = {
-  weather: WeatherSnapshot;
+  weather: {condition:string;temperature:number|null};
+  live?: boolean;
   reducedMotion: boolean;
   onComplete: () => void;
 };
 
-type SceneType = 'sunny' | 'cloudy' | 'rain' | 'storm' | 'haze';
 
 type RainStyle = CSSProperties & {
   '--x': string;
@@ -28,52 +28,23 @@ type SplashStyle = CSSProperties & {
   '--opacity': string;
 };
 
-const SCENE_IMAGES: Record<SceneType, string> = {
-  sunny: '/visuals/weather/sunny.webp',
-  cloudy: '/visuals/weather/cloudy.webp',
-  rain: '/visuals/weather/rain.webp',
-  storm: '/visuals/weather/storm.webp',
-  haze: '/visuals/weather/haze.webp',
-};
-
-function getWeatherScene(condition: string): { type: SceneType; label: string } {
-  const value = condition.toLowerCase();
-
-  if (value.includes('thunder') || value.includes('storm') || value.includes('lightning')) {
-    return { type: 'storm', label: 'THUNDERSTORM' };
-  }
-
-  if (value.includes('rain') || value.includes('shower') || value.includes('drizzle')) {
-    return { type: 'rain', label: 'RAIN' };
-  }
-
-  if (value.includes('haze') || value.includes('mist') || value.includes('fog')) {
-    return { type: 'haze', label: 'HAZE' };
-  }
-
-  if (value.includes('cloud') || value.includes('overcast')) {
-    return { type: 'cloudy', label: 'CLOUDY' };
-  }
-
-  return { type: 'sunny', label: 'SUNNY' };
-}
-
 function seeded(index: number, salt: number) {
   const x = Math.sin((index + 1) * 12.9898 + salt * 78.233) * 43758.5453;
   return x - Math.floor(x);
 }
 
-export function WeatherIntro({ weather, reducedMotion, onComplete }: WeatherIntroProps) {
-  const scene = useMemo(() => getWeatherScene(String(weather.condition || 'sunny')), [weather.condition]);
+export function WeatherIntro({ weather, reducedMotion, onComplete, live=false }: WeatherIntroProps) {
+  const type = useMemo(() => live ? weatherScene(weather.condition) : (['sunny','partly','cloudy','rain','heavy','storm','haze','night','neutral'].includes(weather.condition) ? weather.condition as keyof typeof sceneLabels : weatherScene(weather.condition)), [weather.condition,live]);
+  const scene={type,label:sceneLabels[type]};
 
   const rainDrops = useMemo(
     () =>
-      Array.from({ length: scene.type === 'storm' ? 130 : 105 }, (_, index) => {
+      Array.from({ length: (scene.type === 'storm' || scene.type === 'heavy') ? 130 : 105 }, (_, index) => {
         const depth = index % 3;
         const x = seeded(index, 1) * 100;
         const delay = -(seeded(index, 2) * 2.6);
         const baseDuration =
-          scene.type === 'storm'
+          (scene.type === 'storm' || scene.type === 'heavy')
             ? depth === 0
               ? 0.84
               : depth === 1
@@ -97,7 +68,7 @@ export function WeatherIntro({ weather, reducedMotion, onComplete }: WeatherIntr
             : depth === 1
             ? 0.30 + seeded(index, 5) * 0.18
             : 0.44 + seeded(index, 5) * 0.30;
-        const drift = (scene.type === 'storm' ? 16 : 12) + seeded(index, 6) * (scene.type === 'storm' ? 18 : 14);
+        const drift = ((scene.type === 'storm' || scene.type === 'heavy') ? 16 : 12) + seeded(index, 6) * ((scene.type === 'storm' || scene.type === 'heavy') ? 18 : 14);
         const width = depth === 0 ? 0.9 : depth === 1 ? 1.15 : 1.45;
 
         const style: RainStyle = {
@@ -117,7 +88,7 @@ export function WeatherIntro({ weather, reducedMotion, onComplete }: WeatherIntr
 
   const splashes = useMemo(
     () =>
-      Array.from({ length: scene.type === 'storm' ? 28 : 22 }, (_, index) => {
+      Array.from({ length: (scene.type === 'storm' || scene.type === 'heavy') ? 28 : 22 }, (_, index) => {
         const x = 3 + seeded(index, 11) * 94;
         const delay = -(seeded(index, 12) * 2.4);
         const duration = 0.68 + seeded(index, 13) * 0.42;
@@ -149,11 +120,11 @@ export function WeatherIntro({ weather, reducedMotion, onComplete }: WeatherIntr
 
   if (reducedMotion) return null;
 
-  const showRain = scene.type === 'rain' || scene.type === 'storm';
-  const imageStyle = { ['--weather-image' as string]: `url('${SCENE_IMAGES[scene.type]}')` } as CSSProperties;
+  const showRain = scene.type === 'rain' || (scene.type === 'storm' || scene.type === 'heavy');
+  const imageStyle = { ['--weather-image' as string]: sceneImages[scene.type] ? `url('${sceneImages[scene.type]}')` : 'none' } as CSSProperties;
 
   return (
-    <div className={`weather-intro weather-intro--${scene.type}`} aria-label={`${weather.condition} weather intro`}>
+    <div className={`weather-intro weather-intro--${scene.type}${scene.type==='heavy'?' weather-intro--rain':''}`} aria-label={`${weather.condition} weather intro`}>
       <div className="weather-intro__backdrop" style={imageStyle}>
         <div className="weather-intro__image-layer" />
         <div className="weather-intro__depth-blur" />
@@ -216,13 +187,13 @@ export function WeatherIntro({ weather, reducedMotion, onComplete }: WeatherIntr
         <div className="weather-intro__bottom">
           <div className="weather-intro__weather">
             <div className="weather-intro__temperature">
-              {weather.temperature}
-              <sup>°</sup>
+              {weather.temperature===null?'—':weather.temperature}
+              {weather.temperature!==null&&<sup>°</sup>}
             </div>
 
             <div className="weather-intro__condition">
               <span className="weather-intro__condition-line" />
-              {scene.label} · VISUAL PREVIEW
+              {scene.label} · {live?'BUKIT BATOK FORECAST':'VISUAL PREVIEW'}
             </div>
           </div>
 

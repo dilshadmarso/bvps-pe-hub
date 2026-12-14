@@ -719,3 +719,12 @@
     transition: none !important;
   }
 }
+
+/* Forecast-driven variations; reuse the school courtyard photographs. */
+.weather-intro--partly .weather-intro__cloud {opacity:.5;}
+.weather-intro--night .weather-intro__image-layer {filter:brightness(.32) saturate(.55) hue-rotate(12deg);}
+.weather-intro--night .weather-intro__sky-tint {background:linear-gradient(#071b48aa,#07152755);}
+.weather-intro--night .weather-intro__sun-glow,.weather-intro--night .weather-intro__light-rays,.weather-intro--night .weather-intro__glimmer,.weather-intro--neutral .weather-intro__sun-glow,.weather-intro--neutral .weather-intro__light-rays,.weather-intro--neutral .weather-intro__glimmer,.weather-intro--neutral .weather-intro__cloud,.weather-intro--neutral .weather-intro__reflection {display:none;}
+.weather-intro--neutral .weather-intro__backdrop {background:radial-gradient(ellipse at 50% 20%,#183a60,#08111c 72%);}
+.weather-intro__lightning,.weather-intro__storm-flash {display:none!important;animation:none!important;}
+@media(prefers-reduced-motion:reduce){.weather-intro,.weather-intro *{animation:none!important;}}
