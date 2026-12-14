@@ -71,7 +71,7 @@ function AppContent() {
   }
 
   if (!teacher || !hub.data.teachers.some(t=>t.initials===teacher)) {
-    return <><DataControls/><TeacherPicker onSelect={chooseTeacher} /></>;
+    return <><DataControls calendar={false}/><TeacherPicker onSelect={chooseTeacher} /></>;
   }
 
   if (showVenues) {
@@ -87,11 +87,11 @@ function AppContent() {
   return (
     <div className="app-frame">
       <div className="app-content">
-        <DataControls/>
+        {activeTab!=='home'&&<DataControls calendar={activeTab==='sow'}/>}
         {activeTab === 'home' && (
           <HomePage
             teacher={teacher}
-            onOpenVenues={openVenue} onSow={openSow}
+            onOpenVenues={openVenue} onSow={openSow} onApps={()=>setActiveTab('apps')}
           />
         )}
 

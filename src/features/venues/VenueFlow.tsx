@@ -40,7 +40,7 @@ export function VenueFlow({
         </div>
       </header>
 
-      {scope==='week'?<details className="week-controls"><summary>Term {h.term} · Week {h.week} · Change week</summary><DataControls/></details>:<DataControls/>}
+      <DataControls/>
       {scope==='week'&&(h.error||h.data.warnings.length>0)&&<p role="alert" className="availability-warning">{h.error||'Timetable requires review. Open Change week for details.'}</p>}
       <div className="scope-tabs">
         {(['next', 'day', 'week', 'all'] as VenueScope[]).map((item) => (
