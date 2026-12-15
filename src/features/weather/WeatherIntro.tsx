@@ -1,9 +1,10 @@
 import { useEffect, useMemo } from 'react';
 import type { CSSProperties } from 'react';
+import {cacheStamp} from '../../data/localCache';
 import {weatherScene,sceneImages,sceneLabels} from '../../data/weatherScene';
 
 type WeatherIntroProps = {
-  weather: {condition:string;temperature:number|null};
+  weather: {condition:string;temperature:number|null;forecastStale?:boolean;forecastPending?:boolean;forecastSavedAt?:number|null};
   live?: boolean;
   reducedMotion: boolean;
   onComplete: () => void;
@@ -193,7 +194,7 @@ export function WeatherIntro({ weather, reducedMotion, onComplete, live=false }:
 
             <div className="weather-intro__condition">
               <span className="weather-intro__condition-line" />
-              {scene.label} · {live?'BUKIT BATOK FORECAST':'VISUAL PREVIEW'}
+              {live&&scene.type==='neutral'&&weather.forecastPending?'LOADING FORECAST':scene.label} · {live?(weather.forecastStale?'LAST FORECAST':'BUKIT BATOK FORECAST'):'VISUAL PREVIEW'}{live&&weather.forecastStale&&weather.forecastSavedAt&&<small> · {cacheStamp(weather.forecastSavedAt)}</small>}
             </div>
           </div>
 

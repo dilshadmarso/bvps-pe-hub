@@ -1,3 +1,5 @@
+import {DailyQuote} from './components/navigation/DailyQuote';
+import {AppUpdate} from './components/navigation/AppUpdate';
 import {usePreferences,applyPreferences} from './data/preferences';
 import { useState, useEffect, useCallback } from 'react';
 import { HubProvider, useHub, DataControls } from './data/hubData';
@@ -24,7 +26,7 @@ import { weather } from './data/mockData';
 import './styles/cinematic.css';
 import './styles/weather-intro.css';
 
-export default function App() { return <HubProvider><AppContent/></HubProvider>; }
+export default function App() { return <HubProvider><AppContent/><AppUpdate/></HubProvider>; }
 function AppContent() {
   const hub = useHub();
   const [prefs]=usePreferences();
@@ -77,7 +79,7 @@ function AppContent() {
 
   const knownTeacher=hub.data.teachers.some(t=>t.initials===teacher);
   if ((!teacher && !hub.data.teachers.length && hub.live) || (teacher && !knownTeacher && (hub.loading || !hub.data.teachers.length || !hub.data.venueReady))) {
-    return <div className="picker-backdrop"><section className="picker-card startup-card"><img src="/branding/bvps-logo.png" alt=""/><h1>BVPS PE Hub</h1><p role="status">{hub.loading?'Loading your timetable…': 'Teacher list unavailable'}</p>{!hub.loading&&<button onClick={hub.refresh}>Try again</button>}<DataControls calendar={false}/></section></div>;
+    return <div className="minimal-startup"><section className="minimal-startup-content">{hub.loading&&<span className="startup-spinner" aria-hidden="true"/>}<p role="status">{hub.loading?'Loading…':'Teacher list unavailable'}</p>{!hub.loading&&<><button className="back-link" onClick={hub.refresh}>Try again</button><DataControls calendar={false}/></>}{prefs.quote&&<DailyQuote frequency={prefs.quoteFrequency} loading/>}</section></div>;
   }
   if (!teacher || !knownTeacher) {
     return <><DataControls calendar={false}/><TeacherPicker onSelect={chooseTeacher} /></>;

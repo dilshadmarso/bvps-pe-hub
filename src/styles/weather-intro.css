@@ -728,3 +728,6 @@
 .weather-intro--neutral .weather-intro__backdrop {background:radial-gradient(ellipse at 50% 20%,#183a60,#08111c 72%);}
 .weather-intro__lightning,.weather-intro__storm-flash {display:none!important;animation:none!important;}
 @media(prefers-reduced-motion:reduce){.weather-intro,.weather-intro *{animation:none!important;}}
+/* Preserve original logo proportions, even in narrow flex headers. */
+.weather-intro__logo{flex:0 0 auto;aspect-ratio:1/1;object-fit:contain;box-sizing:border-box;max-width:none;display:block}
+.weather-intro__brand{min-width:0;flex:1 1 auto}

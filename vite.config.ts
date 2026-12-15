@@ -6,7 +6,9 @@ export default defineConfig({
   plugins: [
     react(),
     VitePWA({
-      registerType: 'autoUpdate',
+      registerType: 'prompt',
+      injectRegister: false,
+      workbox: { globPatterns: ['**/*.{js,css,html,svg,png,webp,jpg,webmanifest}'] },
       manifest: {
         name: 'BVPS PE Hub',
         short_name: 'PE Hub',

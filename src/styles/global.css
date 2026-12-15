@@ -69,3 +69,23 @@ html[data-theme="light"] :is(.settings-panel label,.switch-row small,.calendar-c
 .weather-forecast-partly{background-image:linear-gradient(#0a1929b8,#0a1929e8),url('/visuals/weather/sunny.webp')}.weather-forecast-night{background-image:linear-gradient(#071b48dd,#071527f5),url('/visuals/weather/sunny.webp')}.weather-forecast-neutral{background-image:none}.startup-card>img{width:64px;height:auto;margin:0 auto 12px;display:block}.startup-card{text-align:center}.startup-card .data-controls{margin:12px 0 0;text-align:left}.startup-card button{min-height:44px}
 
 .weather-forecast-heavy{background-image:linear-gradient(#0a1929b8,#0a1929e8),url('/visuals/weather/rain.webp')}
+.home-actions{display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex-shrink:0}.refresh-home,.app-update button{border:1px solid #6488a8;border-radius:10px;padding:8px 12px;min-height:40px;color:inherit;background:transparent;font:inherit;font-size:13px;cursor:pointer}.cache-notice{font-weight:600;line-height:1.5}.sync-stamp{display:block;margin-top:6px;opacity:.85}.loading-indicator{padding:8px 0}.loading-indicator::before{content:'';display:inline-block;width:11px;height:11px;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;margin-right:8px;animation:pe-loading 1s linear infinite;vertical-align:-1px}@keyframes pe-loading{to{transform:rotate(360deg)}}.app-update{position:fixed;z-index:10000;bottom:calc(76px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(92vw,480px);box-sizing:border-box;padding:12px 14px;border-radius:14px;background:#193653;color:#f4f7fc;box-shadow:0 6px 24px #0006;display:flex;align-items:center;justify-content:space-between;gap:12px}.app-update small{display:block;color:#bdcde0;font-size:12px;margin-top:3px}.app-update button{background:#2766a9;color:white;flex-shrink:0}.startup-card>img{object-fit:contain;aspect-ratio:1/1;max-width:64px;flex-shrink:0}@media(prefers-reduced-motion:reduce){.loading-indicator::before{animation:none}}html[data-reduce-motion="true"] .loading-indicator::before{animation:none}
+
+/* Venue identity: colour tint over the existing surface, not a status signal. */
+:root{--venue-strength:32%;--venue-fade:4%}
+html[data-theme="light"]{--venue-strength:23%;--venue-fade:4%}
+@media(prefers-color-scheme:light){html[data-theme="system"]{--venue-strength:23%;--venue-fade:4%}}
+html .venue-gradient{background-image:linear-gradient(100deg,color-mix(in srgb,var(--venue-accent,#94a3b8) var(--venue-strength),transparent),color-mix(in srgb,var(--venue-accent,#94a3b8) var(--venue-fade),transparent));border-left-color:var(--venue-accent,#94a3b8)}
+html[data-theme] .venue-gradient{background-image:linear-gradient(100deg,color-mix(in srgb,var(--venue-accent,#94a3b8) var(--venue-strength),transparent),color-mix(in srgb,var(--venue-accent,#94a3b8) var(--venue-fade),transparent))}
+html .personal-row.elapsed.venue-gradient{--venue-strength:12%;--venue-fade:2%}
+.smart-next.venue-gradient,.mini-venue.venue-gradient{border-left:4px solid var(--venue-accent)}
+.venue-card.venue-gradient .venue-card__glow{opacity:.15}
+.minimal-startup{min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:24px;background:#0a1830;color:#f4f7fc;text-align:center;box-sizing:border-box}
+.minimal-startup-content{width:min(100%,350px);display:flex;flex-direction:column;align-items:center;gap:14px}
+.minimal-startup-content>p{margin:0;font-size:18px;font-weight:600}
+.startup-spinner{width:34px;height:34px;border:3px solid #29435a;border-top-color:#93c5fd;border-radius:50%;animation:pe-loading 1s linear infinite}
+.quote-panel{padding:14px 12px;margin:14px 0;text-align:center;color:var(--muted);font-style:normal}
+.quote-panel small{font-size:10px;letter-spacing:.12em;text-transform:uppercase;font-weight:650}
+.quote-panel p{font-size:14px;font-style:italic;line-height:1.6;margin:8px 0 0;color:inherit}
+.loading-quote{margin:16px 0 0;color:#bdcde0;max-width:300px}
+@media(prefers-reduced-motion:reduce){.startup-spinner{animation:none}}html[data-reduce-motion="true"] .startup-spinner{animation:none}

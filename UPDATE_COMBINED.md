@@ -1,0 +1,2 @@
+# PE Hub v0.2.2 combined update
+Includes every file from Reliability Update v0.2.1 plus venue gradients, minimal startup and 42 rotating original quotes (daily / every three days / weekly). No need to install the reliability ZIP separately. Keeps production API mode and the previously applied timetable type correction. Venue status colours and cached availability protections are unchanged. Quote visibility preference applies to both startup and home. No artificial startup delay. Build and run automated tests in Codespaces before committing.

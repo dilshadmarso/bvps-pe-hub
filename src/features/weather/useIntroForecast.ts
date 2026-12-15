@@ -1,15 +1,4 @@
 import {useEffect,useState} from 'react';
-import {forecast,temperature,fresh} from '../../data/environment';
-export function useIntroForecast(enabled:boolean){
- const [reading,setReading]=useState<{condition:string;temperature:number|null}>({condition:'',temperature:null});
- useEffect(()=>{
-  if(!enabled)return;
-  const controller=new AbortController();let active=true;
-  const timer=setTimeout(()=>controller.abort(),4500);
-  const get=async(path:string)=>{const r=await fetch('https://api-open.data.gov.sg/v2/real-time/api/'+path,{signal:controller.signal,cache:'no-store',credentials:'omit'});if(!r.ok)throw Error('Weather unavailable');return r.json()};
-  void get('two-hr-forecast').then(x=>{const f=forecast(x);if(active&&f)setReading(r=>({...r,condition:f.text}))}).catch(()=>{});
-  void get('air-temperature').then(x=>{const t=temperature(x);if(active&&t&&fresh(t.at,15))setReading(r=>({...r,temperature:t.value}))}).catch(()=>{});
-  return()=>{active=false;controller.abort();clearTimeout(timer)};
- },[enabled]);
- return reading;
-}
+import {temperature,fresh} from '../../data/environment';
+import {useForecast} from './useForecast';
+export function useIntroForecast(enabled:boolean){const f=useForecast(enabled);const [temp,setTemp]=useState<number|null>(null);useEffect(()=>{if(!enabled)return;const c=new AbortController();let active=true;const timer=setTimeout(()=>c.abort(),4500);void fetch('https://api-open.data.gov.sg/v2/real-time/api/air-temperature',{signal:c.signal,cache:'no-store',credentials:'omit'}).then(r=>{if(!r.ok)throw Error('Unavailable');return r.json()}).then(x=>{const t=temperature(x);if(active&&t&&fresh(t.at,15))setTemp(t.value)}).catch(()=>{}).finally(()=>clearTimeout(timer));return()=>{active=false;c.abort();clearTimeout(timer)}},[enabled]);return {condition:f.value?.text??'',temperature:temp,forecastStale:f.stale,forecastPending:f.pending,forecastSavedAt:f.savedAt}}

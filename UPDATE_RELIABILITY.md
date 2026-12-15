@@ -1,0 +1,8 @@
+# PE Hub personal testing v0.2.1
+Install over Weather Startup Refinement. Existing Vercel environment and live API configuration retained.
+- Same weather artwork and animations, forecast cache (up to 24h for decorative fallback only), retries 5/15/30 seconds then 2 minutes, reconnect/resume refresh. Last forecast labelled. Safety readings are never restored from disk.
+- Weekly timetable/SOW fallback caches independently, week-keyed, maximum fallback age seven days. Cached timetable warnings prevent confirming unallocated venues; displayed allocated/closed entries are saved planning records, not live confirmation. A successful no-matching-timetable response does not use fallback. Storage is device-local and subject to browser limits.
+- Fixed weather header logo flex shrinking, preserved source image. Added refresh button, loading indicator, timestamp, update prompt and version label. PWA uses prompt registration and precaches bundled weather images. First upgrade from old auto-update worker may still apply automatically.
+- No custom pull-to-refresh gesture, no haptics, no new planning features. Browser-specific animation and installed PWA behaviour still need device tests.
+- Run npm run build && VITE_TEST_API_MODE=0 npm test (expected 52 tests). Commit src/, vite.config.ts and this file. Do not commit .env.local or ZIP files.
+- Check startup online and offline after one successful load, another week without cache, reconnect, stale forecast labels, stale venue warnings, logo at narrow width, manual refresh, update banner after subsequent deployment. This is not a security review; SOW write access and campus coordinates remain outstanding.
